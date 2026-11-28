@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.zaobian.order.common.ApiException;
+import com.zaobian.order.coupon.CouponService;
 
 @Service
 public class OrderService {
@@ -21,13 +22,22 @@ public class OrderService {
             DateTimeFormatter.ofPattern("yyMMddHHmmss").withZone(ZoneId.of("Asia/Shanghai"));
 
     private final OrderRepository orderRepository;
+    private final CouponService couponService;
 
-    public OrderService(OrderRepository orderRepository) {
+    public OrderService(
+            OrderRepository orderRepository,
+            CouponService couponService
+    ) {
         this.orderRepository = orderRepository;
+        this.couponService = couponService;
     }
 
     @Transactional
-    public OrderResponse create(String clientRequestId, CreateOrderRequest request) {
+    public OrderResponse create(
+            String clientRequestId,
+            String customerKey,
+            CreateOrderRequest request
+    ) {
         var existing = orderRepository.findByRequestId(clientRequestId);
         if (existing.isPresent()) {
             return toResponse(existing.get());
@@ -54,9 +64,18 @@ public class OrderService {
         Instant now = Instant.now();
         String orderNo = "SO" + ORDER_TIME.format(now) + id.toString().substring(0, 8).toUpperCase();
         int totalQuantity = quantities.values().stream().mapToInt(Integer::intValue).sum();
-        int totalFen = menuItems.stream()
+        int originalFen = menuItems.stream()
                 .mapToInt(item -> item.priceFen() * quantities.get(item.id()))
                 .sum();
+        CouponService.AppliedCoupon coupon = request.couponClaimId() == null
+                ? null
+                : couponService.apply(
+                        request.couponClaimId(),
+                        customerKey,
+                        originalFen
+                );
+        int discountFen = coupon == null ? 0 : coupon.discountFen();
+        int totalFen = originalFen - discountFen;
         String remark = request.remark() == null ? "" : request.remark().trim();
 
         orderRepository.save(
@@ -67,9 +86,17 @@ public class OrderService {
                 request.orderType(),
                 remark,
                 totalQuantity,
+                originalFen,
+                discountFen,
+                coupon == null ? null : coupon.claimId(),
+                coupon == null ? "" : coupon.title(),
                 totalFen,
                 now
         );
+
+        if (coupon != null) {
+            couponService.markUsed(coupon, id, now);
+        }
 
         for (AvailableMenuItem item : menuItems) {
             int quantity = quantities.get(item.id());

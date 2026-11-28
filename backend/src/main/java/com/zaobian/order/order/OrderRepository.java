@@ -29,16 +29,24 @@ public class OrderRepository {
             OrderType orderType,
             String remark,
             int totalQuantity,
+            int originalFen,
+            int discountFen,
+            UUID couponClaimId,
+            String couponTitle,
             int totalFen,
             Instant createdAt
     ) {
         jdbcClient.sql("""
                         insert into customer_orders (
                             id, order_no, client_request_id, table_no, order_type,
-                            status, remark, total_quantity, total_fen, created_at
+                            status, remark, total_quantity, original_fen,
+                            discount_fen, coupon_claim_id, coupon_title,
+                            total_fen, created_at
                         ) values (
                             :id, :orderNo, :clientRequestId, :tableNo, :orderType,
-                            'PLACED', :remark, :totalQuantity, :totalFen, :createdAt
+                            'PLACED', :remark, :totalQuantity, :originalFen,
+                            :discountFen, :couponClaimId, :couponTitle,
+                            :totalFen, :createdAt
                         )
                         """)
                 .param("id", id)
@@ -48,6 +56,10 @@ public class OrderRepository {
                 .param("orderType", orderType.name())
                 .param("remark", remark)
                 .param("totalQuantity", totalQuantity)
+                .param("originalFen", originalFen)
+                .param("discountFen", discountFen)
+                .param("couponClaimId", couponClaimId)
+                .param("couponTitle", couponTitle)
                 .param("totalFen", totalFen)
                 .param("createdAt", java.sql.Timestamp.from(createdAt))
                 .update();
@@ -101,7 +113,8 @@ public class OrderRepository {
     public Optional<StoredOrder> findByRequestId(String clientRequestId) {
         return findOne("""
                         select id, order_no, client_request_id, table_no, order_type,
-                               status, remark, total_quantity, total_fen, created_at
+                               status, remark, total_quantity, original_fen,
+                               discount_fen, coupon_title, total_fen, created_at
                         from customer_orders
                         where client_request_id = :value
                         """, "value", clientRequestId);
@@ -110,7 +123,8 @@ public class OrderRepository {
     public Optional<StoredOrder> findByOrderNo(String orderNo) {
         return findOne("""
                         select id, order_no, client_request_id, table_no, order_type,
-                               status, remark, total_quantity, total_fen, created_at
+                               status, remark, total_quantity, original_fen,
+                               discount_fen, coupon_title, total_fen, created_at
                         from customer_orders
                         where order_no = :value
                         """, "value", orderNo);
@@ -119,7 +133,8 @@ public class OrderRepository {
     public List<StoredOrder> findByTableNo(String tableNo) {
         return jdbcClient.sql("""
                         select id, order_no, client_request_id, table_no, order_type,
-                               status, remark, total_quantity, total_fen, created_at
+                               status, remark, total_quantity, original_fen,
+                               discount_fen, coupon_title, total_fen, created_at
                         from customer_orders
                         where table_no = :value
                         order by created_at desc
@@ -165,6 +180,9 @@ public class OrderRepository {
                 rs.getString("status"),
                 rs.getString("remark"),
                 rs.getInt("total_quantity"),
+                rs.getInt("original_fen"),
+                rs.getInt("discount_fen"),
+                rs.getString("coupon_title"),
                 rs.getInt("total_fen"),
                 rs.getTimestamp("created_at").toInstant()
         );

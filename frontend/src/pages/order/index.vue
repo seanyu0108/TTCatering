@@ -12,7 +12,9 @@ const loading = ref(true)
 const errorMessage = ref('')
 const created = ref(false)
 
-const orderTypeLabel = computed(() => (order.value?.orderType === 'TAKEAWAY' ? '打包' : '堂食'))
+const orderTypeLabel = computed(() =>
+  order.value?.orderType === 'TAKEAWAY' ? '打包带走' : '堂食'
+)
 const pickupNumber = computed(() => order.value?.orderNo.slice(-4) || '')
 
 onLoad(async (options) => {
@@ -48,28 +50,34 @@ function goOrders() {
   <view v-if="loading" class="result-state">正在读取订单…</view>
 
   <view v-else-if="order" class="order-page">
-    <view class="success-hero">
+    <view class="success-card">
       <view class="success-mark">
         <view class="check-line check-line-one"></view>
         <view class="check-line check-line-two"></view>
       </view>
-      <view class="success-title">{{ created ? '下单成功' : '订单详情' }}</view>
       <view class="success-copy">
-        {{ created ? '厨房已经开始准备你的餐点' : '感谢你的光临，请慢慢享用' }}
+        <view class="success-kicker">{{ created ? 'ORDER PLACED' : 'ORDER DETAIL' }}</view>
+        <view class="success-title">{{ created ? '下单成功' : '订单详情' }}</view>
+        <view class="success-subtitle">
+          {{ created ? '厨房已经开始准备你的餐点' : '感谢你的光临，请慢慢享用' }}
+        </view>
       </view>
-      <view class="pickup-number">{{ pickupNumber }}</view>
-      <view class="pickup-caption">取餐序号</view>
+      <view class="pickup-block">
+        <view class="pickup-caption">取餐序号</view>
+        <view class="pickup-number">{{ pickupNumber }}</view>
+      </view>
     </view>
 
-    <view class="order-card">
-      <view class="order-card-top">
+    <view class="status-card">
+      <view class="status-top">
         <view>
-          <view class="order-card-label">桌号 {{ order.tableNo }}</view>
+          <view class="status-table">桌号 {{ order.tableNo }}</view>
           <view class="order-type">{{ orderTypeLabel }}</view>
         </view>
-        <view class="order-status">{{ order.status === 'PLACED' ? '已下单' : order.status }}</view>
+        <view class="status-pill">已下单</view>
       </view>
       <view class="progress-track">
+        <view class="progress-line progress-line-active"></view>
         <view class="progress-step">
           <view class="progress-dot progress-dot-done"></view>
           <view class="progress-label progress-label-done">已下单</view>
@@ -86,8 +94,12 @@ function goOrders() {
     </view>
 
     <view class="detail-card">
-      <view class="card-heading">菜品明细</view>
+      <view class="card-heading">
+        <view class="card-title">菜品明细</view>
+        <view class="card-count">{{ order.totalQuantity }} 份</view>
+      </view>
       <view v-for="line in order.lines" :key="line.itemId" class="order-line">
+        <view class="line-index">{{ line.name.slice(0, 1) }}</view>
         <view class="order-line-main">
           <text class="order-line-name">{{ line.name }}</text>
           <text class="order-line-quantity">× {{ line.quantity }}</text>
@@ -95,8 +107,16 @@ function goOrders() {
         <view class="order-line-price">¥{{ formatFen(line.lineTotalFen) }}</view>
       </view>
       <view v-if="order.remark" class="order-remark">备注：{{ order.remark }}</view>
+      <view v-if="order.discountFen > 0" class="order-summary-row discount-row">
+        <text>优惠券 · {{ order.couponTitle }}</text>
+        <text>-¥{{ formatFen(order.discountFen) }}</text>
+      </view>
+      <view class="order-summary-row">
+        <text>菜品小计</text>
+        <text>¥{{ formatFen(order.originalFen) }}</text>
+      </view>
       <view class="total-row">
-        <text>合计</text>
+        <text>实付合计</text>
         <text class="total-price">¥{{ formatFen(order.totalFen) }}</text>
       </view>
     </view>
@@ -128,117 +148,154 @@ function goOrders() {
 <style lang="scss" scoped>
 .order-page {
   min-height: 100vh;
-  padding: 20rpx 32rpx calc(60rpx + env(safe-area-inset-bottom));
+  padding: 20rpx 28rpx calc(52rpx + env(safe-area-inset-bottom));
+  background: #f3f1ee;
 }
 
-.success-hero {
+.success-card {
+  position: relative;
   display: flex;
-  flex-direction: column;
   align-items: center;
-  padding: 54rpx 24rpx 44rpx;
+  min-height: 190rpx;
+  padding: 28rpx;
+  overflow: hidden;
+  color: #fff6e9;
+  background: linear-gradient(135deg, #b91d2a, #711018);
+  border-radius: 28rpx;
+}
+
+.success-card::after {
+  position: absolute;
+  top: -90rpx;
+  right: -50rpx;
+  width: 240rpx;
+  height: 240rpx;
+  content: '';
+  border: 2rpx solid rgba(255, 229, 190, 0.2);
+  border-radius: 50%;
 }
 
 .success-mark {
   position: relative;
-  width: 108rpx;
-  height: 108rpx;
-  background: #64704d;
+  flex: 0 0 92rpx;
+  width: 92rpx;
+  height: 92rpx;
+  background: #f1d7a1;
   border-radius: 50%;
-  box-shadow: 0 0 0 16rpx rgba(100, 112, 77, 0.1);
 }
 
 .check-line {
   position: absolute;
   height: 7rpx;
-  background: #fff9ee;
+  background: #8d1420;
   border-radius: 4rpx;
 }
 
 .check-line-one {
-  top: 58rpx;
-  left: 26rpx;
-  width: 28rpx;
+  top: 50rpx;
+  left: 21rpx;
+  width: 25rpx;
   transform: rotate(43deg);
 }
 
 .check-line-two {
-  top: 50rpx;
-  left: 44rpx;
-  width: 42rpx;
+  top: 43rpx;
+  left: 37rpx;
+  width: 38rpx;
   transform: rotate(-47deg);
 }
 
-.success-title {
-  margin-top: 34rpx;
-  color: #2f2a24;
-  font-family: 'Songti SC', 'STSong', serif;
-  font-size: 48rpx;
-  font-weight: 700;
-}
-
 .success-copy {
-  margin-top: 10rpx;
-  color: #8d7969;
-  font-size: 23rpx;
+  flex: 1;
+  min-width: 0;
+  margin-left: 20rpx;
 }
 
-.pickup-number {
-  margin-top: 30rpx;
-  color: #be4d2d;
-  font-family: Georgia, 'Times New Roman', serif;
-  font-size: 70rpx;
+.success-kicker {
+  color: #eccb98;
+  font-size: 15rpx;
   font-weight: 700;
-  letter-spacing: 7rpx;
+  letter-spacing: 2rpx;
+}
+
+.success-title {
+  margin-top: 5rpx;
+  font-family: 'Songti SC', 'STSong', serif;
+  font-size: 39rpx;
+  font-weight: 800;
+}
+
+.success-subtitle {
+  margin-top: 5rpx;
+  color: rgba(255, 246, 233, 0.6);
+  font-size: 18rpx;
+}
+
+.pickup-block {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 112rpx;
+  text-align: right;
 }
 
 .pickup-caption {
+  color: rgba(255, 246, 233, 0.55);
+  font-size: 16rpx;
+}
+
+.pickup-number {
   margin-top: 2rpx;
-  color: #ab9685;
-  font-size: 19rpx;
-  letter-spacing: 4rpx;
+  color: #f2d29b;
+  font-family: Georgia, serif;
+  font-size: 46rpx;
+  font-weight: 800;
+  letter-spacing: 2rpx;
 }
 
-.order-card,
-.detail-card {
-  padding: 28rpx;
-  margin-bottom: 20rpx;
-  background: #fffaf3;
-  border: 2rpx solid #eee1d4;
-  border-radius: 30rpx;
+.status-card,
+.detail-card,
+.order-meta {
+  margin-top: 17rpx;
+  background: #fff;
+  border-radius: 26rpx;
 }
 
-.order-card-top {
+.status-card {
+  padding: 24rpx;
+}
+
+.status-top {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
 }
 
-.order-card-label {
-  color: #332c26;
-  font-size: 32rpx;
-  font-weight: 700;
+.status-table {
+  color: #28221e;
+  font-size: 30rpx;
+  font-weight: 800;
 }
 
 .order-type {
-  margin-top: 7rpx;
-  color: #968271;
-  font-size: 21rpx;
+  margin-top: 6rpx;
+  color: #9b9088;
+  font-size: 19rpx;
 }
 
-.order-status {
-  padding: 10rpx 18rpx;
-  color: #9e4e32;
-  font-size: 21rpx;
-  font-weight: 650;
-  background: #f6e3d2;
-  border-radius: 16rpx;
+.status-pill {
+  padding: 8rpx 15rpx;
+  color: #ad1c28;
+  font-size: 19rpx;
+  font-weight: 700;
+  background: #fff0f1;
+  border-radius: 12rpx;
 }
 
 .progress-track {
   position: relative;
   display: flex;
   justify-content: space-between;
-  margin: 34rpx 28rpx 4rpx;
+  margin: 34rpx 20rpx 0;
 }
 
 .progress-track::before {
@@ -248,150 +305,207 @@ function goOrders() {
   left: 18rpx;
   height: 2rpx;
   content: '';
-  background: #e6d8ca;
+  background: #e9e3de;
+}
+
+.progress-line-active {
+  position: absolute;
+  top: 10rpx;
+  left: 18rpx;
+  z-index: 1;
+  width: 50%;
+  height: 2rpx;
+  background: #c41d2b;
 }
 
 .progress-step {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   display: flex;
   flex-direction: column;
   align-items: center;
 }
 
 .progress-dot {
-  width: 22rpx;
-  height: 22rpx;
-  background: #e6d8ca;
-  border: 5rpx solid #fffaf3;
+  width: 20rpx;
+  height: 20rpx;
+  background: #e8e2dd;
+  border: 4rpx solid #fff;
   border-radius: 50%;
 }
 
 .progress-dot-done {
-  background: #6d7751;
+  background: #c41d2b;
 }
 
 .progress-label {
-  margin-top: 8rpx;
-  color: #a28e7e;
-  font-size: 19rpx;
+  margin-top: 6rpx;
+  color: #aaa19a;
+  font-size: 17rpx;
 }
 
 .progress-label-done {
-  color: #596342;
-  font-weight: 600;
+  color: #b41d29;
+  font-weight: 700;
+}
+
+.detail-card {
+  padding: 24rpx;
 }
 
 .card-heading {
-  padding-bottom: 18rpx;
-  color: #3c332c;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 17rpx;
+  border-bottom: 1rpx solid #f0ebe6;
+}
+
+.card-title {
+  color: #2b2420;
   font-size: 27rpx;
-  font-weight: 700;
-  border-bottom: 1rpx solid #eee3d8;
+  font-weight: 800;
+}
+
+.card-count {
+  color: #a39991;
+  font-size: 19rpx;
 }
 
 .order-line {
   display: flex;
   align-items: center;
-  padding: 20rpx 0;
-  border-bottom: 1rpx solid #f0e6dc;
+  padding: 17rpx 0;
+  border-bottom: 1rpx solid #f4f0ec;
+}
+
+.line-index {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 54rpx;
+  height: 54rpx;
+  margin-right: 13rpx;
+  color: #9b3b3c;
+  font-family: 'Songti SC', serif;
+  font-size: 22rpx;
+  background: #fbefed;
+  border-radius: 14rpx;
 }
 
 .order-line-main {
   display: flex;
   flex: 1;
-  gap: 12rpx;
-  align-items: center;
+  gap: 8rpx;
+  align-items: baseline;
+  min-width: 0;
 }
 
 .order-line-name {
-  color: #473c33;
-  font-size: 24rpx;
+  color: #433832;
+  font-size: 23rpx;
 }
 
 .order-line-quantity {
-  color: #a38e7d;
-  font-size: 20rpx;
+  color: #aaa099;
+  font-size: 18rpx;
 }
 
 .order-line-price {
-  color: #4b3d32;
-  font-family: Georgia, 'Times New Roman', serif;
-  font-size: 24rpx;
+  color: #443a34;
+  font-family: Georgia, serif;
+  font-size: 23rpx;
   font-weight: 700;
 }
 
 .order-remark {
-  padding: 16rpx 18rpx;
-  margin-top: 18rpx;
-  color: #8a7564;
-  font-size: 21rpx;
-  background: #f8f1e8;
-  border-radius: 16rpx;
+  padding: 13rpx 15rpx;
+  margin-top: 15rpx;
+  color: #8e827a;
+  font-size: 19rpx;
+  background: #f7f4f1;
+  border-radius: 12rpx;
+}
+
+.order-summary-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 15rpx 0 0;
+  color: #83766e;
+  font-size: 20rpx;
+}
+
+.discount-row {
+  color: #b31c28;
 }
 
 .total-row {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  padding-top: 22rpx;
-  color: #3e342c;
-  font-size: 25rpx;
-  font-weight: 650;
+  padding-top: 18rpx;
+  margin-top: 13rpx;
+  color: #332b26;
+  font-size: 23rpx;
+  font-weight: 750;
+  border-top: 1rpx solid #eee8e2;
 }
 
 .total-price {
-  color: #c44b2a;
-  font-family: Georgia, 'Times New Roman', serif;
+  color: #bf1c29;
+  font-family: Georgia, serif;
   font-size: 34rpx;
-  font-weight: 700;
+  font-weight: 800;
 }
 
 .order-meta {
-  padding: 8rpx 10rpx 24rpx;
+  padding: 18rpx 22rpx;
 }
 
 .meta-row {
   display: flex;
   justify-content: space-between;
-  padding: 8rpx 0;
-  color: #9a8676;
-  font-size: 20rpx;
+  padding: 7rpx 0;
+  color: #a0958d;
+  font-size: 18rpx;
 }
 
 .action-row {
   display: grid;
   grid-template-columns: 1fr 1.3fr;
-  gap: 16rpx;
+  gap: 14rpx;
+  margin-top: 20rpx;
 }
 
 .action-button {
-  min-height: 92rpx;
+  min-height: 88rpx;
 }
 
 .result-state {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 180rpx 48rpx;
-  color: #8d7969;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 60rpx 48rpx;
+  color: #938880;
   text-align: center;
+  background: #f3f1ee;
 }
 
 .missing-title {
-  color: #45392f;
+  color: #413731;
   font-size: 30rpx;
-  font-weight: 650;
+  font-weight: 750;
 }
 
 .missing-copy {
-  margin-top: 10rpx;
-  font-size: 22rpx;
+  margin-top: 9rpx;
+  font-size: 21rpx;
 }
 
 .missing-button {
   width: 280rpx;
-  margin-top: 28rpx;
+  margin-top: 25rpx;
 }
 </style>
-

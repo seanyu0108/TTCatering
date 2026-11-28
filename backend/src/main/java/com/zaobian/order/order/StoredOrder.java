@@ -13,6 +13,9 @@ record StoredOrder(
         String status,
         String remark,
         int totalQuantity,
+        int originalFen,
+        int discountFen,
+        String couponTitle,
         int totalFen,
         Instant createdAt
 ) {
@@ -25,6 +28,9 @@ record StoredOrder(
                 status,
                 remark,
                 totalQuantity,
+                originalFen,
+                discountFen,
+                couponTitle,
                 totalFen,
                 createdAt,
                 lines

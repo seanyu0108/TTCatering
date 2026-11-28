@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#fff0c8"/>
+      <stop offset="1" stop-color="#d98a43"/>
+    </linearGradient>
+    <linearGradient id="chicken" x1=".2" y1=".1" x2=".8" y2=".9">
+      <stop stop-color="#ffe5a9"/>
+      <stop offset=".55" stop-color="#e6aa58"/>
+      <stop offset="1" stop-color="#b96932"/>
+    </linearGradient>
+    <filter id="s"><feDropShadow dx="0" dy="18" stdDeviation="17" flood-color="#83391d" flood-opacity=".3"/></filter>
+  </defs>
+  <rect width="640" height="640" rx="54" fill="url(#bg)"/>
+  <path d="M0 502c118-50 231-46 331 12 93 55 195 42 309-2v128H0z" fill="#b7542d" opacity=".2"/>
+  <g filter="url(#s)">
+    <ellipse cx="320" cy="409" rx="235" ry="135" fill="#fbf2df"/>
+    <ellipse cx="320" cy="397" rx="202" ry="107" fill="#c7512d"/>
+  </g>
+  <g>
+    <path d="M193 286c57-56 139-48 177 9 35 53 0 102-54 111-72 12-158-15-166-64-4-22 15-39 43-56z" fill="url(#chicken)"/>
+    <path d="M299 268c72-37 146 1 155 60 9 61-54 98-111 73-59-26-97-98-44-133z" fill="url(#chicken)"/>
+    <path d="M208 323c21-28 66-35 91-6 20 24 12 55-20 65-43 14-91-23-71-59z" fill="#f4c278" opacity=".8"/>
+    <path d="M351 293c26-24 64-12 77 16 13 30-10 56-42 51-39-6-58-43-35-67z" fill="#f3c985" opacity=".75"/>
+  </g>
+  <g fill="#b82f2f">
+    <ellipse cx="215" cy="261" rx="40" ry="12" transform="rotate(-22 215 261)"/>
+    <ellipse cx="432" cy="270" rx="36" ry="11" transform="rotate(24 432 270)"/>
+    <ellipse cx="361" cy="427" rx="44" ry="12" transform="rotate(-7 361 427)"/>
+  </g>
+  <g fill="#8eb34f">
+    <ellipse cx="254" cy="429" rx="31" ry="11" transform="rotate(16 254 429)"/>
+    <ellipse cx="463" cy="362" rx="32" ry="11" transform="rotate(-22 463 362)"/>
+  </g>
+  <g fill="#8e3d22">
+    <circle cx="247" cy="326" r="5"/><circle cx="275" cy="352" r="4"/><circle cx="389" cy="322" r="4"/>
+    <circle cx="417" cy="347" r="5"/><circle cx="333" cy="373" r="4"/>
+  </g>
+  <g fill="none" stroke="#fff4dc" stroke-width="9" stroke-linecap="round" opacity=".55">
+    <path d="M267 119c-24-28 19-48 0-77"/><path d="M364 112c-22-28 19-46 0-74"/>
+  </g>
+</svg>

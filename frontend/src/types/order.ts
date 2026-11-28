@@ -16,6 +16,9 @@ export interface Order {
   status: string
   remark: string
   totalQuantity: number
+  originalFen: number
+  discountFen: number
+  couponTitle: string
   totalFen: number
   createdAt: string
   lines: OrderLine[]
@@ -25,6 +28,7 @@ export interface CreateOrderPayload {
   tableNo: string
   orderType: OrderType
   remark: string
+  couponClaimId?: string
   lines: Array<{
     itemId: string
     quantity: number

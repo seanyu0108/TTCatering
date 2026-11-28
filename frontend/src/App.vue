@@ -10,11 +10,11 @@ onLaunch(() => {
 <style lang="scss">
 page {
   min-height: 100%;
-  color: #28241f;
+  color: #28231f;
   font-family:
     -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
   font-size: 28rpx;
-  background: #f7f1e8;
+  background: #f3f1ee;
 }
 
 view,
@@ -45,10 +45,10 @@ button::after {
 }
 
 .section-label {
-  color: #9a7a5c;
-  font-size: 23rpx;
-  font-weight: 600;
-  letter-spacing: 4rpx;
+  color: #b11d29;
+  font-size: 17rpx;
+  font-weight: 700;
+  letter-spacing: 3rpx;
 }
 
 .primary-button {
@@ -60,9 +60,9 @@ button::after {
   color: #fffaf3;
   font-size: 30rpx;
   font-weight: 650;
-  background: #de5b32;
-  border-radius: 28rpx;
-  box-shadow: 0 16rpx 32rpx rgba(182, 65, 31, 0.2);
+  background: #c51d2b;
+  border-radius: 24rpx;
+  box-shadow: 0 14rpx 28rpx rgba(171, 22, 35, 0.18);
 }
 
 .secondary-button {
@@ -71,11 +71,11 @@ button::after {
   justify-content: center;
   min-height: 88rpx;
   padding: 0 28rpx;
-  color: #5e4938;
+  color: #5c5049;
   font-weight: 600;
-  background: #fffaf3;
-  border: 2rpx solid #eadccd;
-  border-radius: 26rpx;
+  background: #fff;
+  border: 2rpx solid #e6ded7;
+  border-radius: 23rpx;
 }
 
 .safe-bottom {

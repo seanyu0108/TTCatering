@@ -33,9 +33,11 @@ public class OrderController {
             @NotBlank
             @Size(max = 64)
             String clientRequestId,
+            @RequestHeader(value = "X-Customer-Key", required = false)
+            String customerKey,
             @Valid @RequestBody CreateOrderRequest request
     ) {
-        return orderService.create(clientRequestId, request);
+        return orderService.create(clientRequestId, customerKey, request);
     }
 
     @GetMapping("/{orderNo}")

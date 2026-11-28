@@ -12,6 +12,9 @@ public record OrderResponse(
         String status,
         String remark,
         int totalQuantity,
+        int originalFen,
+        int discountFen,
+        String couponTitle,
         int totalFen,
         Instant createdAt,
         List<OrderLineResponse> lines

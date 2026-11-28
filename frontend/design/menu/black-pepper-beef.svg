@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640">
+  <defs>
+    <radialGradient id="bg" cx="20%" cy="12%" r="100%">
+      <stop stop-color="#ece2d1"/>
+      <stop offset="1" stop-color="#8d9d74"/>
+    </radialGradient>
+    <radialGradient id="plate" cx="42%" cy="35%" r="65%">
+      <stop stop-color="#4b4d47"/>
+      <stop offset="1" stop-color="#171916"/>
+    </radialGradient>
+    <filter id="s"><feDropShadow dx="0" dy="20" stdDeviation="20" flood-color="#1b2018" flood-opacity=".35"/></filter>
+  </defs>
+  <rect width="640" height="640" rx="54" fill="url(#bg)"/>
+  <circle cx="542" cy="92" r="62" fill="#f8edd8" opacity=".32"/>
+  <g filter="url(#s)">
+    <circle cx="320" cy="350" r="228" fill="url(#plate)"/>
+    <circle cx="320" cy="350" r="192" fill="#242721"/>
+    <circle cx="320" cy="350" r="184" fill="none" stroke="#696b62" stroke-width="5" opacity=".7"/>
+  </g>
+  <g>
+    <path d="M187 296h80v64h-80zM274 242h92v75h-92zM371 289h77v71h-77zM213 371h90v73h-90zM318 356h103v77H318z" fill="#6f3524"/>
+    <path d="M191 300h72v17h-72zM278 247h84v16h-84zM375 294h69v16h-69zM217 376h82v16h-82zM322 361h95v16h-95z" fill="#b36039"/>
+    <g fill="#bb3031">
+      <rect x="254" y="308" width="68" height="31" rx="12" transform="rotate(22 288 323)"/>
+      <rect x="350" y="379" width="76" height="32" rx="12" transform="rotate(-18 388 395)"/>
+      <rect x="194" y="353" width="55" height="28" rx="12" transform="rotate(-28 221 367)"/>
+    </g>
+    <g fill="#7ea342">
+      <rect x="322" y="282" width="72" height="28" rx="12" transform="rotate(-23 358 296)"/>
+      <rect x="239" y="392" width="70" height="28" rx="13" transform="rotate(14 274 406)"/>
+    </g>
+    <g fill="#d9b77d" opacity=".75">
+      <circle cx="245" cy="283" r="5"/><circle cx="330" cy="336" r="5"/>
+      <circle cx="405" cy="302" r="5"/><circle cx="283" cy="427" r="5"/>
+      <circle cx="396" cy="428" r="5"/><circle cx="357" cy="248" r="4"/>
+    </g>
+  </g>
+  <path d="M118 172c28-38 62-56 102-59M437 174c35-24 70-29 104-15" fill="none" stroke="#f8edda" stroke-width="10" stroke-linecap="round" opacity=".5"/>
+</svg>

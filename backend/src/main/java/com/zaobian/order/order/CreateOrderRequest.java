@@ -1,6 +1,7 @@
 package com.zaobian.order.order;
 
 import java.util.List;
+import java.util.UUID;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
@@ -14,6 +15,7 @@ public record CreateOrderRequest(
         @NotBlank @Size(max = 12) String tableNo,
         @NotNull OrderType orderType,
         @Size(max = 120) String remark,
+        UUID couponClaimId,
         @NotEmpty @Size(max = 50) List<@Valid OrderLineRequest> lines
 ) {
     public record OrderLineRequest(

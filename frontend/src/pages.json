@@ -9,7 +9,7 @@
     {
       "path": "pages/menu/index",
       "style": {
-        "navigationBarTitleText": "点餐"
+        "navigationStyle": "custom"
       }
     },
     {
@@ -29,13 +29,41 @@
       "style": {
         "navigationBarTitleText": "历史订单"
       }
+    },
+    {
+      "path": "pages/coupons/index",
+      "style": {
+        "navigationBarTitleText": "优惠券"
+      }
+    },
+    {
+      "path": "pages/admin/login/index",
+      "style": {
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/admin/menu/index",
+      "style": {
+        "navigationBarTitleText": "菜品管理",
+        "navigationBarBackgroundColor": "#ffffff",
+        "navigationBarTextStyle": "black"
+      }
+    },
+    {
+      "path": "pages/admin/coupons/index",
+      "style": {
+        "navigationBarTitleText": "优惠券管理",
+        "navigationBarBackgroundColor": "#ffffff",
+        "navigationBarTextStyle": "black"
+      }
     }
   ],
   "globalStyle": {
     "navigationBarTextStyle": "black",
     "navigationBarTitleText": "扫码点餐",
-    "navigationBarBackgroundColor": "#f7f1e8",
-    "backgroundColor": "#f7f1e8"
+    "navigationBarBackgroundColor": "#ffffff",
+    "backgroundColor": "#f3f1ee"
   }
 }
 

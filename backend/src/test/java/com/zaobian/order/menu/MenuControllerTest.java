@@ -13,6 +13,8 @@ import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import com.zaobian.order.admin.AdminAuthInterceptor;
+
 @WebMvcTest(MenuController.class)
 class MenuControllerTest {
 
@@ -21,6 +23,9 @@ class MenuControllerTest {
 
     @MockitoBean
     private MenuService menuService;
+
+    @MockitoBean
+    private AdminAuthInterceptor adminAuthInterceptor;
 
     @Test
     void returnsMenu() throws Exception {

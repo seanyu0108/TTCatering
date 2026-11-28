@@ -8,6 +8,7 @@ RUN mvn -B -ntp package -DskipTests
 FROM eclipse-temurin:21-jre-jammy
 WORKDIR /app
 RUN groupadd --gid 10001 app && useradd --uid 10001 --gid app --no-create-home app
+RUN mkdir -p /app/img && chown -R app:app /app/img
 COPY --from=build /workspace/target/scan-order-api.jar app.jar
 USER app
 EXPOSE 8080

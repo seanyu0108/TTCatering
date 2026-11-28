@@ -6,6 +6,20 @@ export interface MenuItem {
   emoji: string
   tone: string
   badge: string
+  imageUrl: string
+}
+
+export interface AdminMenuItem extends MenuItem {
+  categoryId: string
+  active: boolean
+}
+
+export interface AdminMenuCategory {
+  id: string
+  name: string
+  eyebrow: string
+  description: string
+  items: AdminMenuItem[]
 }
 
 export interface MenuCategory {

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#f2dfd3"/><stop offset="1" stop-color="#ad6b64"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#fff" stop-opacity=".65"/><stop offset="1" stop-color="#fff" stop-opacity=".12"/>
+    </linearGradient>
+    <linearGradient id="drink" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#8e3042"/><stop offset="1" stop-color="#411522"/>
+    </linearGradient>
+    <filter id="s"><feDropShadow dx="0" dy="20" stdDeviation="20" flood-color="#4f2330" flood-opacity=".3"/></filter>
+  </defs>
+  <rect width="640" height="640" rx="54" fill="url(#bg)"/>
+  <circle cx="92" cy="98" r="57" fill="#fff0e8" opacity=".30"/>
+  <circle cx="540" cy="134" r="72" fill="#fff0e8" opacity=".18"/>
+  <ellipse cx="320" cy="520" rx="145" ry="35" fill="#6c3540" opacity=".25"/>
+  <g filter="url(#s)">
+    <path d="M232 194h176l-15 302c-2 31-19 48-47 48h-52c-28 0-45-17-47-48z" fill="url(#glass)" stroke="#f8e9e2" stroke-width="6"/>
+    <path d="M246 282h148l-10 214c-1 24-13 37-36 37h-56c-23 0-35-13-36-37z" fill="url(#drink)"/>
+  </g>
+  <g opacity=".55">
+    <rect x="264" y="306" width="14" height="190" rx="7" fill="#fff"/>
+    <rect x="291" y="330" width="7" height="132" rx="4" fill="#fff"/>
+  </g>
+  <g fill="#b7d6d2" opacity=".8">
+    <rect x="297" y="212" width="24" height="126" rx="12" transform="rotate(9 309 275)"/>
+    <rect x="337" y="214" width="21" height="119" rx="10" transform="rotate(-12 347 274)"/>
+    <rect x="368" y="226" width="18" height="98" rx="9" transform="rotate(17 377 275)"/>
+  </g>
+  <g>
+    <path d="M363 196c58-36 111-34 145 8" fill="none" stroke="#d9b59e" stroke-width="16" stroke-linecap="round"/>
+    <ellipse cx="407" cy="246" rx="35" ry="12" fill="#5e7f4c" transform="rotate(-18 407 246)"/>
+    <circle cx="370" cy="259" r="18" fill="#631c2e"/>
+    <circle cx="421" cy="274" r="14" fill="#7e273d"/>
+  </g>
+  <path d="M124 408c44 50 102 76 196 77s154-27 196-77" fill="none" stroke="#fff0e8" stroke-width="8" opacity=".28"/>
+</svg>

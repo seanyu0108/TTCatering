@@ -1,19 +1,43 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { onLoad } from '@dcloudio/uni-app'
+import { onLoad, onShow } from '@dcloudio/uni-app'
+import { fetchMenu } from '@/api/menu'
+import { resolveImageUrl } from '@/api/client'
 import { useCartStore } from '@/stores/cart'
+import type { MenuItem } from '@/types/menu'
+import { formatFen } from '@/utils/format'
 
 const cart = useCartStore()
 const tableInput = ref('')
+const featuredItems = ref<MenuItem[]>([])
+const storeName = ref('灶边小馆')
 
 onLoad((options) => {
   const tableNo = options?.tableNo
   if (tableNo) {
     openMenu(decodeURIComponent(tableNo))
-  } else if (cart.tableNo) {
+    return
+  }
+  if (cart.tableNo) {
     tableInput.value = cart.tableNo
   }
 })
+
+onShow(() => {
+  void loadFeatured()
+})
+
+async function loadFeatured() {
+  try {
+    const menu = await fetchMenu()
+    storeName.value = menu.storeName
+    featuredItems.value = menu.categories
+      .flatMap((category) => category.items)
+      .slice(0, 4)
+  } catch {
+    featuredItems.value = []
+  }
+}
 
 function extractTableNo(value: string) {
   const content = value.trim()
@@ -57,6 +81,10 @@ function submitTable() {
   openMenu(tableNo)
 }
 
+function startOrder() {
+  openMenu(tableInput.value.trim().toUpperCase() || cart.tableNo || 'A08')
+}
+
 function openMenu(tableNo: string) {
   cart.setTableNo(tableNo)
   uni.navigateTo({
@@ -67,413 +95,617 @@ function openMenu(tableNo: string) {
 function openOrders() {
   uni.navigateTo({ url: '/pages/orders/index' })
 }
+
+function openCoupons() {
+  uni.navigateTo({ url: '/pages/coupons/index' })
+}
+
+function openAdmin() {
+  uni.navigateTo({ url: '/pages/admin/login/index' })
+}
 </script>
 
 <template>
   <view class="home-page">
     <view class="topbar">
-      <view>
-        <view class="brand-mark">灶边</view>
-        <view class="brand-subtitle">ZAOBIAN KITCHEN</view>
+      <view class="brand">
+        <view class="brand-seal">灶</view>
+        <view>
+          <view class="brand-name">{{ storeName }}</view>
+          <view class="brand-caption">ZAOBIAN KITCHEN</view>
+        </view>
       </view>
-      <button class="history-button" hover-class="button-hover" @tap="openOrders">
+      <button class="history-pill" @tap="openOrders">
         <text class="history-icon">◷</text>
-        <text>历史订单</text>
+        我的订单
       </button>
     </view>
 
-    <view class="hero-card">
-      <view class="hero-decor hero-decor-one"></view>
-      <view class="hero-decor hero-decor-two"></view>
-      <view class="hero-content">
-        <view class="section-label hero-label">SCAN · ORDER · ENJOY</view>
-        <view class="hero-title">坐下，慢慢吃。</view>
-        <view class="hero-copy">扫一扫桌角二维码，热腾腾的好味道马上就来。</view>
-
-        <button class="scan-button" hover-class="scan-button-hover" @tap="scanTable">
-          <view class="scan-icon">
-            <view class="scan-corner corner-tl"></view>
-            <view class="scan-corner corner-tr"></view>
-            <view class="scan-corner corner-bl"></view>
-            <view class="scan-corner corner-br"></view>
-            <view class="scan-line"></view>
+    <view class="hero-banner">
+      <image class="hero-image" src="/static/menu/hero-dishes.jpg" mode="aspectFill" />
+      <view class="hero-shade"></view>
+      <view class="hero-copy">
+        <view class="hero-eyebrow">SCAN · ORDER · ENJOY</view>
+        <view class="hero-title">坐下，<br />慢慢吃。</view>
+        <view class="hero-note">桌边扫码点餐，热菜现做现上</view>
+        <button class="hero-button" @tap="scanTable">
+          <text class="hero-button-icon">⌗</text>
+          <view>
+            <view class="hero-button-title">扫桌码开始点餐</view>
+            <view class="hero-button-copy">ORDER NOW</view>
           </view>
-          <view class="scan-text">
-            <text class="scan-title">扫桌码开始点餐</text>
-            <text class="scan-subtitle">请扫描桌角的专属二维码</text>
-          </view>
-          <text class="scan-arrow">›</text>
+          <text class="hero-arrow">›</text>
         </button>
-
-        <view class="table-divider">
-          <view class="divider-line"></view>
-          <text>或手动输入桌号</text>
-          <view class="divider-line"></view>
-        </view>
-
-        <view class="table-entry">
-          <view class="table-input-wrap">
-            <text class="table-prefix">桌</text>
-            <input
-              v-model="tableInput"
-              class="table-input"
-              maxlength="12"
-              placeholder="例如 A08"
-              placeholder-class="input-placeholder"
-              confirm-type="go"
-              @confirm="submitTable"
-            />
-          </view>
-          <button class="table-submit" hover-class="button-hover" @tap="submitTable">进入</button>
-        </view>
       </view>
     </view>
 
-    <view class="demo-row">
-      <view class="demo-copy">
-        <text class="demo-title">先看看菜单？</text>
-        <text class="demo-subtitle">使用体验桌号 A08</text>
+    <view class="store-card">
+      <view class="store-card-top">
+        <view>
+          <view class="store-status"><text class="status-dot"></text>营业中</view>
+          <view class="store-title">{{ storeName }}</view>
+          <view class="store-address">大堂桌边服务 · 今日食材新鲜到店</view>
+        </view>
+        <view class="store-time">
+          <view>约 20</view>
+          <text>分钟上齐</text>
+        </view>
       </view>
-      <button class="demo-button" hover-class="button-hover" @tap="openMenu('A08')">
-        体验点餐
+      <view class="store-tags">
+        <text>现点现做</text>
+        <text>桌边服务</text>
+        <text>可打包</text>
+      </view>
+      <button class="order-now" @tap="startOrder">
+        <text>开始点餐</text>
+        <text class="order-now-sub">ORDER NOW</text>
       </button>
     </view>
 
-    <view class="feature-grid">
-      <view class="feature-card">
-        <text class="feature-emoji">🥢</text>
-        <text class="feature-title">现点现做</text>
-        <text class="feature-copy">下单后厨房立即接单</text>
+    <view class="quick-grid">
+      <button class="quick-card quick-card-warm" @tap="openCoupons">
+        <view class="quick-icon">券</view>
+        <view class="quick-title">领券中心</view>
+        <view class="quick-copy">点餐更划算</view>
+      </button>
+      <button class="quick-card" @tap="openOrders">
+        <view class="quick-icon quick-icon-green">单</view>
+        <view class="quick-title">我的订单</view>
+        <view class="quick-copy">查看历史点餐</view>
+      </button>
+      <button class="quick-card" @tap="openAdmin">
+        <view class="quick-icon quick-icon-dark">管</view>
+        <view class="quick-title">商家管理</view>
+        <view class="quick-copy">菜品与优惠券</view>
+      </button>
+    </view>
+
+    <view class="table-card">
+      <view>
+        <view class="table-label">已到店？</view>
+        <view class="table-title">输入桌号直接点餐</view>
       </view>
-      <view class="feature-card feature-card-warm">
-        <text class="feature-emoji">⏱</text>
-        <text class="feature-title">无需等待</text>
-        <text class="feature-copy">桌边下单，更快开餐</text>
+      <view class="table-entry">
+        <text class="table-prefix">桌</text>
+        <input
+          v-model="tableInput"
+          class="table-input"
+          maxlength="12"
+          placeholder="例如 A08"
+          confirm-type="go"
+          @confirm="submitTable"
+        />
+        <button class="table-submit" @tap="submitTable">进入</button>
       </view>
     </view>
+
+    <view v-if="featuredItems.length" class="recommend-section">
+      <view class="section-heading">
+        <view>
+          <view class="section-kicker">CHEF'S PICKS</view>
+          <view class="section-title">今日推荐</view>
+        </view>
+        <button class="section-link" @tap="openMenu(tableInput || 'A08')">查看菜单 ›</button>
+      </view>
+      <view class="recommend-list">
+        <button
+          v-for="item in featuredItems"
+          :key="item.id"
+          class="recommend-card"
+          @tap="openMenu(tableInput || 'A08')"
+        >
+          <image class="recommend-image" :src="resolveImageUrl(item.imageUrl)" mode="aspectFill" />
+          <view class="recommend-copy">
+            <view class="recommend-name">{{ item.name }}</view>
+            <view class="recommend-price"><text>¥</text>{{ formatFen(item.priceFen) }}</view>
+          </view>
+          <view class="recommend-add">＋</view>
+        </button>
+      </view>
+    </view>
+
+    <view class="home-footer">灶边小馆 · 认真做饭，也认真生活</view>
   </view>
 </template>
 
 <style lang="scss" scoped>
 .home-page {
   min-height: 100vh;
-  padding: calc(env(safe-area-inset-top) + 28rpx) 32rpx 48rpx;
-  overflow: hidden;
+  padding: calc(env(safe-area-inset-top) + 24rpx) 28rpx calc(48rpx + env(safe-area-inset-bottom));
+  background: #f3f1ee;
 }
 
 .topbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 28rpx;
+  margin-bottom: 22rpx;
+  /* #ifdef MP-WEIXIN */
+  padding-right: 180rpx;
+  /* #endif */
 }
 
-.brand-mark {
-  color: #2e2923;
-  font-family: 'Songti SC', 'STSong', serif;
-  font-size: 44rpx;
-  font-weight: 700;
-  letter-spacing: 6rpx;
-}
-
-.brand-subtitle {
-  margin-top: 2rpx;
-  color: #a0846b;
-  font-size: 17rpx;
-  font-weight: 600;
-  letter-spacing: 3rpx;
-}
-
-.history-button {
+.brand {
   display: flex;
-  gap: 8rpx;
+  flex: 1;
+  gap: 14rpx;
   align-items: center;
-  height: 68rpx;
-  padding: 0 22rpx;
-  color: #6c5948;
-  font-size: 23rpx;
-  background: rgba(255, 251, 245, 0.72);
-  border: 2rpx solid #eadbcc;
-  border-radius: 34rpx;
+  min-width: 0;
 }
 
-.history-icon {
-  color: #b75634;
-  font-size: 30rpx;
-}
-
-.hero-card {
-  position: relative;
-  overflow: hidden;
-  background: #2d3027;
-  border-radius: 42rpx;
-  box-shadow: 0 28rpx 56rpx rgba(54, 44, 33, 0.16);
-}
-
-.hero-decor {
-  position: absolute;
-  border-radius: 50%;
-}
-
-.hero-decor-one {
-  top: -90rpx;
-  right: -100rpx;
-  width: 310rpx;
-  height: 310rpx;
-  background: #6b7451;
-}
-
-.hero-decor-two {
-  top: 130rpx;
-  right: 42rpx;
-  width: 90rpx;
-  height: 90rpx;
-  background: #e0ad68;
-}
-
-.hero-content {
-  position: relative;
-  z-index: 1;
-  padding: 48rpx 36rpx 38rpx;
-}
-
-.hero-label {
-  color: #d9c1a8;
-}
-
-.hero-title {
-  margin-top: 24rpx;
-  color: #fff8eb;
+.brand-seal {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 70rpx;
+  height: 70rpx;
+  color: #fff6e7;
   font-family: 'Songti SC', 'STSong', serif;
-  font-size: 70rpx;
-  font-weight: 700;
-  line-height: 1.18;
+  font-size: 34rpx;
+  background: #b61c29;
+  border-radius: 19rpx;
+  box-shadow: 0 10rpx 22rpx rgba(169, 23, 35, 0.18);
+}
+
+.brand-name {
+  color: #201c1a;
+  font-family: 'Songti SC', 'STSong', serif;
+  font-size: 34rpx;
+  font-weight: 800;
   letter-spacing: 2rpx;
 }
 
-.hero-copy {
-  width: 86%;
-  margin-top: 18rpx;
-  color: rgba(255, 248, 235, 0.66);
-  font-size: 25rpx;
-  line-height: 1.75;
+.brand-caption {
+  margin-top: 2rpx;
+  color: #9f8d7f;
+  font-size: 14rpx;
+  font-weight: 700;
+  letter-spacing: 3rpx;
 }
 
-.scan-button {
+.history-pill {
   display: flex;
+  flex-shrink: 0;
+  gap: 7rpx;
+  align-items: center;
+  height: 62rpx;
+  padding: 0 18rpx;
+  color: #6f625b;
+  font-size: 21rpx;
+  background: #fff;
+  border: 1rpx solid #e8e1db;
+  border-radius: 31rpx;
+}
+
+.history-icon {
+  color: #b71d29;
+  font-size: 27rpx;
+}
+
+.hero-banner {
+  position: relative;
+  height: 470rpx;
+  overflow: hidden;
+  border-radius: 32rpx;
+  box-shadow: 0 22rpx 44rpx rgba(67, 30, 20, 0.2);
+}
+
+.hero-image {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+}
+
+.hero-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(68, 8, 13, 0.95) 0%, rgba(86, 11, 17, 0.68) 48%, rgba(74, 8, 13, 0.08) 100%);
+}
+
+.hero-copy {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 56%;
+  height: 100%;
+  padding: 34rpx 0 30rpx 30rpx;
+  color: #fff6e9;
+}
+
+.hero-eyebrow {
+  color: #f0c88f;
+  font-size: 16rpx;
+  font-weight: 700;
+  letter-spacing: 3rpx;
+}
+
+.hero-title {
+  margin-top: 16rpx;
+  font-family: 'Songti SC', 'STSong', serif;
+  font-size: 61rpx;
+  font-weight: 800;
+  line-height: 1.12;
+}
+
+.hero-note {
+  margin-top: 12rpx;
+  color: rgba(255, 246, 233, 0.62);
+  font-size: 20rpx;
+  line-height: 1.5;
+}
+
+.hero-button {
+  display: flex;
+  gap: 12rpx;
   align-items: center;
   width: 100%;
-  min-height: 126rpx;
-  margin-top: 38rpx;
-  padding: 0 24rpx;
-  color: #2c2823;
+  min-height: 88rpx;
+  padding: 12rpx 16rpx;
+  margin-top: auto;
+  color: #76131b;
   text-align: left;
-  background: #f7e7ce;
+  background: #f3d39b;
+  border-radius: 19rpx;
+}
+
+.hero-button-icon {
+  font-size: 32rpx;
+}
+
+.hero-button-title {
+  font-size: 23rpx;
+  font-weight: 750;
+}
+
+.hero-button-copy {
+  margin-top: 2rpx;
+  color: rgba(118, 19, 27, 0.58);
+  font-size: 14rpx;
+  letter-spacing: 2rpx;
+}
+
+.hero-arrow {
+  margin-left: auto;
+  font-size: 35rpx;
+}
+
+.store-card {
+  padding: 26rpx;
+  margin-top: 20rpx;
+  background: #fff;
   border-radius: 28rpx;
+  box-shadow: 0 10rpx 28rpx rgba(57, 44, 37, 0.05);
 }
 
-.scan-icon {
-  position: relative;
-  flex: 0 0 68rpx;
-  width: 68rpx;
-  height: 68rpx;
-  margin-right: 20rpx;
-}
-
-.scan-corner {
-  position: absolute;
-  width: 17rpx;
-  height: 17rpx;
-  border-color: #cf5b35;
-  border-style: solid;
-}
-
-.corner-tl {
-  top: 0;
-  left: 0;
-  border-width: 4rpx 0 0 4rpx;
-}
-
-.corner-tr {
-  top: 0;
-  right: 0;
-  border-width: 4rpx 4rpx 0 0;
-}
-
-.corner-bl {
-  bottom: 0;
-  left: 0;
-  border-width: 0 0 4rpx 4rpx;
-}
-
-.corner-br {
-  right: 0;
-  bottom: 0;
-  border-width: 0 4rpx 4rpx 0;
-}
-
-.scan-line {
-  position: absolute;
-  top: 32rpx;
-  left: 12rpx;
-  width: 44rpx;
-  height: 4rpx;
-  background: #cf5b35;
-  border-radius: 2rpx;
-}
-
-.scan-text {
+.store-card-top {
   display: flex;
-  flex: 1;
-  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
 }
 
-.scan-title {
-  font-size: 29rpx;
+.store-status {
+  display: flex;
+  gap: 8rpx;
+  align-items: center;
+  color: #4c744a;
+  font-size: 19rpx;
   font-weight: 700;
 }
 
-.scan-subtitle {
+.status-dot {
+  width: 10rpx;
+  height: 10rpx;
+  background: #4e9849;
+  border-radius: 50%;
+  box-shadow: 0 0 0 6rpx rgba(78, 152, 73, 0.1);
+}
+
+.store-title {
+  margin-top: 9rpx;
+  color: #201c1a;
+  font-size: 34rpx;
+  font-weight: 800;
+}
+
+.store-address {
   margin-top: 7rpx;
-  color: #8e735b;
-  font-size: 21rpx;
+  color: #9b918a;
+  font-size: 20rpx;
 }
 
-.scan-arrow {
-  color: #b46b4f;
-  font-size: 48rpx;
+.store-time {
+  min-width: 118rpx;
+  color: #b51d29;
+  font-family: Georgia, serif;
+  font-size: 29rpx;
+  font-weight: 700;
+  text-align: right;
 }
 
-.table-divider {
+.store-time text {
+  display: block;
+  margin-top: 3rpx;
+  color: #a69b93;
+  font-family: sans-serif;
+  font-size: 17rpx;
+  font-weight: 400;
+}
+
+.store-tags {
   display: flex;
-  gap: 18rpx;
-  align-items: center;
-  margin: 32rpx 0 24rpx;
-  color: rgba(255, 248, 235, 0.42);
-  font-size: 21rpx;
+  gap: 10rpx;
+  margin-top: 18rpx;
 }
 
-.divider-line {
-  flex: 1;
-  height: 1rpx;
-  background: rgba(255, 248, 235, 0.14);
+.store-tags text {
+  padding: 7rpx 13rpx;
+  color: #81736a;
+  font-size: 18rpx;
+  background: #f5f2ef;
+  border-radius: 10rpx;
+}
+
+.order-now {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 88rpx;
+  margin-top: 20rpx;
+  color: #fff;
+  font-size: 27rpx;
+  font-weight: 800;
+  background: #c51d2b;
+  border-radius: 19rpx;
+  box-shadow: 0 12rpx 24rpx rgba(184, 26, 39, 0.16);
+}
+
+.order-now-sub {
+  margin-left: 9rpx;
+  font-size: 15rpx;
+  font-weight: 500;
+  opacity: 0.62;
+  letter-spacing: 2rpx;
+}
+
+.quick-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12rpx;
+  margin-top: 18rpx;
+}
+
+.quick-card {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 20rpx 17rpx;
+  text-align: left;
+  background: #fff;
+  border-radius: 22rpx;
+}
+
+.quick-card-warm {
+  background: #fff1e4;
+}
+
+.quick-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48rpx;
+  height: 48rpx;
+  color: #fff;
+  font-family: 'Songti SC', serif;
+  font-size: 22rpx;
+  font-weight: 700;
+  background: #c51d2b;
+  border-radius: 14rpx;
+}
+
+.quick-icon-green {
+  background: #64794d;
+}
+
+.quick-icon-dark {
+  background: #393530;
+}
+
+.quick-title {
+  margin-top: 13rpx;
+  overflow: hidden;
+  color: #2d2723;
+  font-size: 22rpx;
+  font-weight: 750;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.quick-copy {
+  margin-top: 4rpx;
+  overflow: hidden;
+  color: #a39a94;
+  font-size: 17rpx;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.table-card {
+  padding: 24rpx;
+  margin-top: 18rpx;
+  background: #fff;
+  border-radius: 25rpx;
+}
+
+.table-label {
+  color: #b21c29;
+  font-size: 18rpx;
+  font-weight: 700;
+  letter-spacing: 2rpx;
+}
+
+.table-title {
+  margin-top: 5rpx;
+  color: #2a2421;
+  font-size: 25rpx;
+  font-weight: 750;
 }
 
 .table-entry {
   display: flex;
-  gap: 14rpx;
-}
-
-.table-input-wrap {
-  display: flex;
-  flex: 1;
   align-items: center;
-  height: 86rpx;
-  padding: 0 24rpx;
-  background: rgba(255, 255, 255, 0.08);
-  border: 2rpx solid rgba(255, 248, 235, 0.14);
-  border-radius: 24rpx;
+  height: 76rpx;
+  padding-left: 17rpx;
+  margin-top: 16rpx;
+  background: #f5f2ef;
+  border-radius: 17rpx;
 }
 
 .table-prefix {
-  margin-right: 14rpx;
-  color: #c1a98f;
-  font-size: 23rpx;
+  color: #8e8179;
+  font-size: 21rpx;
 }
 
 .table-input {
   flex: 1;
-  height: 86rpx;
-  color: #fff8eb;
-  font-size: 27rpx;
-  font-weight: 600;
+  height: 76rpx;
+  padding: 0 12rpx;
+  color: #2b2522;
+  font-size: 24rpx;
 }
 
 .table-submit {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 128rpx;
-  color: #2d3027;
-  font-size: 26rpx;
-  font-weight: 700;
-  background: #e8bc79;
-  border-radius: 24rpx;
-}
-
-.demo-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-top: 22rpx;
-  padding: 24rpx 26rpx;
-  background: rgba(255, 251, 245, 0.72);
-  border: 2rpx solid #ecdfd2;
-  border-radius: 26rpx;
-}
-
-.demo-copy {
-  display: flex;
-  flex-direction: column;
-}
-
-.demo-title {
-  color: #483a2e;
-  font-weight: 650;
-}
-
-.demo-subtitle {
-  margin-top: 5rpx;
-  color: #9a8572;
+  width: 116rpx;
+  height: 60rpx;
+  margin-right: 8rpx;
+  color: #fff;
   font-size: 21rpx;
+  font-weight: 700;
+  background: #332e2a;
+  border-radius: 14rpx;
 }
 
-.demo-button {
-  padding: 14rpx 22rpx;
-  color: #ad4f31;
-  font-size: 23rpx;
-  font-weight: 650;
-  background: #f8e7d6;
-  border-radius: 18rpx;
+.recommend-section {
+  margin-top: 30rpx;
 }
 
-.feature-grid {
+.section-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 0 6rpx 15rpx;
+}
+
+.section-kicker {
+  color: #b21b28;
+  font-size: 15rpx;
+  font-weight: 700;
+  letter-spacing: 3rpx;
+}
+
+.section-title {
+  margin-top: 5rpx;
+  color: #211c19;
+  font-size: 33rpx;
+  font-weight: 800;
+}
+
+.section-link {
+  color: #a04f42;
+  font-size: 19rpx;
+}
+
+.recommend-list {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 18rpx;
-  margin-top: 22rpx;
+  gap: 13rpx;
 }
 
-.feature-card {
+.recommend-card {
+  position: relative;
+  overflow: hidden;
+  text-align: left;
+  background: #fff;
+  border-radius: 22rpx;
+}
+
+.recommend-image {
+  width: 100%;
+  height: 215rpx;
+}
+
+.recommend-copy {
+  padding: 15rpx 16rpx 18rpx;
+}
+
+.recommend-name {
+  overflow: hidden;
+  color: #302925;
+  font-size: 23rpx;
+  font-weight: 750;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.recommend-price {
+  margin-top: 7rpx;
+  color: #ba1c29;
+  font-family: Georgia, serif;
+  font-size: 27rpx;
+  font-weight: 750;
+}
+
+.recommend-price text {
+  margin-right: 2rpx;
+  font-size: 17rpx;
+}
+
+.recommend-add {
+  position: absolute;
+  right: 13rpx;
+  bottom: 14rpx;
   display: flex;
-  flex-direction: column;
-  padding: 26rpx;
-  background: #e6ead9;
-  border-radius: 26rpx;
+  align-items: center;
+  justify-content: center;
+  width: 48rpx;
+  height: 48rpx;
+  color: #fff;
+  font-size: 31rpx;
+  background: #c51d2b;
+  border-radius: 14rpx;
 }
 
-.feature-card-warm {
-  background: #f1dcc6;
-}
-
-.feature-emoji {
-  font-size: 36rpx;
-}
-
-.feature-title {
-  margin-top: 14rpx;
-  color: #433a30;
-  font-weight: 650;
-}
-
-.feature-copy {
-  margin-top: 6rpx;
-  color: #817164;
-  font-size: 20rpx;
-}
-
-.button-hover,
-.scan-button-hover {
-  opacity: 0.75;
+.home-footer {
+  padding: 38rpx 0 8rpx;
+  color: #b0a8a2;
+  font-size: 18rpx;
+  text-align: center;
+  letter-spacing: 2rpx;
 }
 </style>

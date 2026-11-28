@@ -7,7 +7,8 @@ public record MenuItem(
         int priceFen,
         String emoji,
         String tone,
-        String badge
+        String badge,
+        String imageUrl
 ) {
 }
 
